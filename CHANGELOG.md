@@ -4,6 +4,33 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-08
+
+Post-release fixes found by reading the shipped v0.1.0 source. The ablation
+semantics, the recorded demo, and every output hash are unchanged.
+
+### Fixed
+
+- A llama.cpp card no longer carries the operator's filesystem layout: the
+  tokenizer identity recorded in the manifest and in `report.md`/`report.json` is
+  the server's `model_alias`, else the GGUF file name, instead of the absolute
+  `model_path` the server was launched with.
+- A claim that declares a `0` token step in a prefill `truncations` ladder no
+  longer re-dispatches the prefill deletion. The deletion row already measures
+  the prefill with its text gone, so a `0` budget was a second request pair for
+  the same configuration and, for an unlabelled prefill, a second row printed as
+  `prefill[0:0]` with a different role.
+- `truncations` on a span that is not the prefill is now rejected at claim load
+  time (exit 2, naming the span). Only the prefill has a ladder to walk, so the
+  list was previously validated and then silently ignored.
+
+### Changed
+
+- Version lockstep for 0.2.0: `pyproject.toml`, `docs/demo-results.json`,
+  `web/site.json` `meta.source_version`, and the README version badges.
+  `docs/demo-results.json` was re-captured from a real offline run on
+  2026-12-08; every recorded value is identical to 0.1.0.
+
 ## [0.1.0] - 2026-10-31
 
 First public release. The CLI ablate the context a harness injected into a

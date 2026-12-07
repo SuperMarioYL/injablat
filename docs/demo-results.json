@@ -1,7 +1,7 @@
 {
   "product": "injablat",
-  "version": "0.1.0",
-  "captured_at": "2026-10-31",
+  "version": "0.2.0",
+  "captured_at": "2026-12-08",
   "mode": "offline-fixture",
   "note": "Captured from a real run of the documented quickstart in the repository root. The bundled fixture answers locally, so no endpoint, GPU, or network is involved. It demonstrates the ablation mechanism on a synthetic example, not the behaviour of released weights.",
   "workspace": "repository root",

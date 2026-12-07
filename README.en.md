@@ -12,7 +12,7 @@
   <a href="https://github.com/SuperMarioYL/injablat/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/SuperMarioYL/injablat/ci.yml?branch=main&label=ci" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT">
-  <img src="https://img.shields.io/badge/version-0.1.0-6f42c1" alt="v0.1.0">
+  <img src="https://img.shields.io/badge/version-0.2.0-6f42c1" alt="v0.2.0">
   <img src="https://img.shields.io/badge/backends-vLLM%20%7C%20llama.cpp-0b7285" alt="vLLM and llama.cpp">
 </p>
 
@@ -30,7 +30,7 @@ It is built for three kinds of teams:
 
 ## Install
 
-Python 3.12 or newer is required. v0.1 is not on PyPI yet, so install from source. The CLI only makes HTTP requests: no CUDA, no model download.
+Python 3.12 or newer is required. v0.2 is not on PyPI yet, so install from source. The CLI only makes HTTP requests: no CUDA, no model download.
 
 ```bash
 git clone https://github.com/SuperMarioYL/injablat.git
@@ -76,7 +76,7 @@ Then replace `model.endpoint` and `model.revision` in `examples/qwen-prefill/cla
 
 `validate` recomputes the hash of the template file or the served template and exits 2 when it differs from `chat_template_sha`, so changing only the hash while keeping the old template is rejected. Then run the same commands without `--fixture`. If the claim has no template and the endpoint does not provide one, `validate` exits with an error instead of guessing.
 
-llama.cpp uses the same `/v1/chat/completions` surface: set `backend` to `llamacpp` and point the claim at `llama-server`. Prefill ablation is out of scope for v0.1; see "Limitations and known boundaries".
+llama.cpp uses the same `/v1/chat/completions` surface: set `backend` to `llamacpp` and point the claim at `llama-server`. Prefill ablation is out of scope for v0.2; see "Limitations and known boundaries".
 
 ## Demo
 
@@ -126,6 +126,8 @@ Report  {manifest, rows, minimal_sufficient, survives_without, determinism}
 
 A `Claim` pins a published statement together with the context that was injected at the time: model name, endpoint, backend, revision, the chat template hash (and optionally the template file itself), each span's text and token count, a declarative detector, and the sampling parameters. Only injected spans are ablated; the user task always stays.
 
+`truncations` is a prefix ladder that only the prefill span carries; declaring it on another role is rejected when the claim loads, because only the prefill has a ladder to walk.
+
 The `Manifest` is the core of verifiability, not decorative metadata. It records the model revision, the endpoint build string (vLLM's `GET /version` or llama.cpp's `build_info` from `GET /props`), the chat template hash, the tokenizer name, the tokenizer probe hash, the prompt token-id hash, the sampling parameters, the request hash of the serialized messages, and the output hash. Prompt token ids come only from the backend's `/tokenize` response, never from the chat response.
 
 Every request is written to `reports/<claim>/runs/<config>.run<N>.json` with the request bytes, response bytes, elapsed time, and output sha256. `report` renders the card from the recorded sweep `ablation.json`, whose rows carry the request body and output hash; `verify` reads the card JSON (`report.json`, or the same JSON embedded in `report.md`). Both trace back to recorded HTTP exchanges without re-deriving evidence.
@@ -140,7 +142,7 @@ Both backends use `/v1/chat/completions` for inference, but tokenization, chat t
 | --- | --- | --- |
 | tokenize | `POST /tokenize`, accepts prompt or messages | `POST /tokenize`, accepts content and piece options |
 | chat template | `GET /tokenizer_info` (server flag required) or supplied by the claim | `GET /props` or supplied by the claim |
-| prefill / assistant prefix | native `continue_final_message` | not supported for prefill ablation in v0.1 |
+| prefill / assistant prefix | native `continue_final_message` | not supported for prefill ablation in v0.2 |
 | build identity | `GET /version` | `build_info` in `GET /props` |
 
 The two `/tokenize` request shapes are not compatible, so the backend layer branches explicitly on `backend` instead of pretending one request works on both.
@@ -230,7 +232,7 @@ A trace release is a real improvement over "trust us": full fidelity, the actual
 
 - **The bundled example is synthetic.** Its text was written for the example, and its token counts come from the fixture tokenizer. It demonstrates the mechanism; it does not represent released weights.
 - **The offline fixture is not a measurement.** `--fixture` only validates the flow quickly, and the card says `+fixture`.
-- **Prefill ablation is vLLM-only.** It uses `continue_final_message`; llama.cpp is supported for non-prefill deletion sweeps in v0.1.
+- **Prefill ablation is vLLM-only.** It uses `continue_final_message`; llama.cpp is supported for non-prefill deletion sweeps in v0.2.
 - **Only one span JSONL format is accepted.** Traces from arbitrary agent frameworks need a manual conversion; there is no automatic importer.
 - **Only deletion and prefix truncation.** No rewriting, no synonym substitution, no token perturbation. A behaviour disappearing after a removal shows the span was necessary, not that it alone was sufficient.
 - **The detector is declarative.** It does not understand meaning; it runs `contains`, `regex`, or `json_field`. The claim must first be turned into a checkable predicate.
@@ -244,7 +246,7 @@ A trace release is a real improvement over "trust us": full fidelity, the actual
 
 ## Roadmap
 
-v0.1 implements: claim schema, template pinning, vLLM and llama.cpp non-prefill replay, manifest and determinism gate, deletion sweep, the vLLM prefill ladder, greedy minimal sufficient search, `report.md` / `report.html`, `verify` with MATCH / DRIFT, and the offline fixture.
+v0.2 implements: claim schema, template pinning, vLLM and llama.cpp non-prefill replay, manifest and determinism gate, deletion sweep, the vLLM prefill ladder, greedy minimal sufficient search, `report.md` / `report.html`, `verify` with MATCH / DRIFT, and the offline fixture.
 
 Directions that are not implemented yet (no dates promised):
 

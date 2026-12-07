@@ -412,11 +412,14 @@ def ablate_claim(claim: Claim, backend: Backend, runs: int) -> AblationResult:
         prefill_prefix: str | None = None
         if not blocked and prefill is not None and prefill.id not in dropped:
             keep_ids = [item for item in all_ids if item not in dropped]
-            seen = {prefill.text}
+            # The full body is the "(nothing removed)" row, and the empty prefix
+            # is the deletion row measured above (the card names a prefill
+            # removal as truncating it to 0). A declared 0 budget would otherwise
+            # re-dispatch that configuration under a second name.
+            seen = {"", prefill.text}
             for budget in prefill.truncations:
                 step = longest_prefix(prefill.text, budget, sweeper.tokenize)
                 if step.text in seen:
-                    # The full body is already the "(nothing removed)" row.
                     continue
                 seen.add(step.text)
                 measurement = sweeper.measure(

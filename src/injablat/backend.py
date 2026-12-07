@@ -78,6 +78,17 @@ def _snippet(text: str, limit: int = 300) -> str:
     return text if len(text) <= limit else f"{text[:limit]}..."
 
 
+def _file_name(path: str) -> str:
+    """The last component of a path from either dialect, without the directory.
+
+    Servers report their model as whatever path they were launched with, and that
+    path is the operator's filesystem layout, not an identity a shared card may
+    carry. Both separators are split so a Windows-hosted server cannot smuggle a
+    directory into the manifest either.
+    """
+    return path.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1]
+
+
 def _token_ids(payload: dict[str, Any], url: str) -> tuple[int, ...]:
     raw = payload.get("tokens")
     if not isinstance(raw, list):
@@ -299,9 +310,18 @@ class LlamaCppBackend(Backend):
         return f"llama.cpp/{build or 'unknown'}"
 
     def tokenizer_name(self) -> str:
+        # /props reports the served GGUF as the path the server was launched with.
+        # The card is meant to be handed to the other side of a dispute, so the
+        # identity is the alias the server publishes, else the file name alone:
+        # a directory is deployment detail, never evidence.
         payload = self._get_json(f"{self.root}/props") or {}
+        alias = payload.get("model_alias")
+        if isinstance(alias, str) and alias.strip():
+            return alias.strip()
         path = payload.get("model_path")
-        return path if isinstance(path, str) and path.strip() else self.spec.name
+        if isinstance(path, str) and path.strip():
+            return _file_name(path)
+        return self.spec.name
 
     def chat_template(self) -> str | None:
         payload = self._get_json(f"{self.root}/props") or {}

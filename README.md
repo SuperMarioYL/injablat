@@ -12,7 +12,7 @@
   <a href="https://github.com/SuperMarioYL/injablat/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/SuperMarioYL/injablat/ci.yml?branch=main&label=ci" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT">
-  <img src="https://img.shields.io/badge/version-0.1.0-6f42c1" alt="v0.1.0">
+  <img src="https://img.shields.io/badge/version-0.2.0-6f42c1" alt="v0.2.0">
   <img src="https://img.shields.io/badge/backends-vLLM%20%7C%20llama.cpp-0b7285" alt="vLLM and llama.cpp">
 </p>
 
@@ -30,7 +30,7 @@ Injablat 把这个问题变成一次受控删除：固定 temperature 0、seed 0
 
 ## 安装
 
-需要 Python 3.12 或更高版本。v0.1 尚未发布到 PyPI，请从源码安装；CLI 只发 HTTP 请求，不安装 CUDA，不下载权重。
+需要 Python 3.12 或更高版本。v0.2 尚未发布到 PyPI，请从源码安装；CLI 只发 HTTP 请求，不安装 CUDA，不下载权重。
 
 ```bash
 git clone https://github.com/SuperMarioYL/injablat.git
@@ -76,7 +76,7 @@ vllm serve Qwen/Qwen3-8B-Instruct --port 8000 --seed 0 --max-model-len 8192
 
 `validate` 会重新计算模板文件或端点模板的哈希；它与 `chat_template_sha` 不一致就退出 2，所以只改哈希、留着旧模板会被拒绝。改完后按上面的顺序去掉 `--fixture` 逐条重跑。如果 claim 没有带模板、端点也不提供，`validate` 会报错退出，而不是猜一个模板。
 
-llama.cpp 走同样的 `/v1/chat/completions` 接口，把 `backend` 改成 `llamacpp` 并指向 `llama-server` 即可。它的 prefill 消融不在 v0.1 支持范围内，细节见「局限与已知边界」。
+llama.cpp 走同样的 `/v1/chat/completions` 接口，把 `backend` 改成 `llamacpp` 并指向 `llama-server` 即可。它的 prefill 消融不在 v0.2 支持范围内，细节见「局限与已知边界」。
 
 ## 演示
 
@@ -126,6 +126,8 @@ Report  {manifest, rows, minimal_sufficient, survives_without, determinism}
 
 `Claim` 把一条声明连同它当时被注入的上下文固定下来：模型名、endpoint、后端类型、revision、chat template 的哈希（以及可选的模板文件）、每个 span 的文本与 token 数、声明式检测器，以及采样参数。只有注入的 span 参与消融，用户任务始终保留。
 
+`truncations` 是 prefill span 独有的前缀截断梯子；写在其他角色上会在加载 claim 时被拒绝，因为只有 prefill 有梯子可走。
+
 `Manifest` 是可复核性的核心，而不是一张装饰性的元数据表。它记录 model revision、endpoint build 字符串（vLLM 的 `GET /version` 或 llama.cpp 的 `GET /props` 的 `build_info`）、chat template 哈希、tokenizer 名称、tokenizer probe 的哈希、prompt token ids 的哈希、采样参数、序列化后 messages 的请求哈希，以及 output 的哈希。prompt token ids 只取自后端 `/tokenize` 的返回，不从 chat 响应里推断。
 
 每次请求都落盘成 `reports/<claim>/runs/<config>.run<N>.json`，里面是请求字节、响应字节、耗时与 output sha256。`report` 从记录下来的 `ablation.json` 渲染卡片，该文件的行里带着请求体和 output 哈希；`verify` 读取卡片 JSON（`report.json`，或 `report.md` 中内嵌的同一份 JSON）。两者都回溯到已记录的 HTTP 交换，不重新推导证据。
@@ -140,7 +142,7 @@ Report  {manifest, rows, minimal_sufficient, survives_without, determinism}
 | --- | --- | --- |
 | tokenize | `POST /tokenize`，接受 prompt 或 messages | `POST /tokenize`，接受 content 与 pieces 选项 |
 | chat template | `GET /tokenizer_info`（需服务端开启）或 claim 自带 | `GET /props` 或 claim 自带 |
-| prefill / assistant 前缀 | `continue_final_message` 原生支持 | v0.1 不做 prefill 消融 |
+| prefill / assistant 前缀 | `continue_final_message` 原生支持 | v0.2 不做 prefill 消融 |
 | build 标识 | `GET /version` | `GET /props` 的 `build_info` |
 
 两边 `/tokenize` 的请求体不通用，所以后端适配层按 `backend` 显式分支，而不是做一个「一份请求打通两边」的统一抽象。
@@ -230,7 +232,7 @@ trace 发布比「相信我们」前进了一步：它是真实的输入序列�
 
 - **内置示例是合成的。** 文本为示例编写，token 数来自随包 fixture 的 tokenizer；它演示机制，不代表任何已发布权重。
 - **离线 fixture 不是测量。** `--fixture` 只用于快速验证流程，卡片会标 `+fixture`。
-- **prefill 消融只支持 vLLM。** 走 `continue_final_message`；llama.cpp 在 v0.1 只用于非 prefill 的删除扫描。
+- **prefill 消融只支持 vLLM。** 走 `continue_final_message`；llama.cpp 在 v0.2 只用于非 prefill 的删除扫描。
 - **只认一种 span JSONL 格式。** 任意 agent 框架的 trace 需要手工转换，没有自动导入。
 - **只做删除与前缀截断。** 不改写、不做同义替换、不做 token 扰动；删掉后行为消失只说明这段是必要的，不证明它单独就足以诱发行为。
 - **检测器是声明式的。** 它不理解语义，只执行 `contains`、`regex` 或 `json_field`；claim 必须先被算子化成可匹配谓词。
@@ -244,7 +246,7 @@ trace 发布比「相信我们」前进了一步：它是真实的输入序列�
 
 ## 路线图
 
-v0.1 已经实现：claim schema、模板固定、vLLM 与 llama.cpp 的非 prefill 重跑、manifest 与确定性门、删除扫描、vLLM 的 prefill 截断梯子、贪心最小充分搜索、`report.md` / `report.html`、`verify` 的 MATCH / DRIFT，以及离线 fixture。
+v0.2 已经实现：claim schema、模板固定、vLLM 与 llama.cpp 的非 prefill 重跑、manifest 与确定性门、删除扫描、vLLM 的 prefill 截断梯子、贪心最小充分搜索、`report.md` / `report.html`、`verify` 的 MATCH / DRIFT，以及离线 fixture。
 
 后续方向（尚未实现，不承诺日期）：
 

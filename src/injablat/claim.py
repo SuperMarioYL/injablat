@@ -73,6 +73,14 @@ class Span(BaseModel):
     @field_validator("truncations")
     @classmethod
     def _check_truncations(cls, values: list[int], info) -> list[int]:
+        # Only the prefill has a prefix ladder to walk, so a list here on any
+        # other role would validate and then silently do nothing.
+        role = info.data.get("role")
+        if values and role != "prefill":
+            raise ValueError(
+                f"truncations are only meaningful on the prefill span; "
+                f"span '{info.data.get('id')}' has role '{role}'"
+            )
         previous = -1
         for value in values:
             if value < 0:

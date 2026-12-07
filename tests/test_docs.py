@@ -104,7 +104,7 @@ def test_demo_cast_is_a_real_asciicast_v2() -> None:
 def test_demo_results_match_the_recorded_card() -> None:
     result = json.loads(_read("docs/demo-results.json"))
     assert result["product"] == "injablat"
-    assert result["version"] == "0.1.0"
+    assert result["version"] == "0.2.0"
     assert result["mode"] == "offline-fixture"
 
     commands = {entry["id"]: entry for entry in result["commands"]}
