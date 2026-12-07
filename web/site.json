@@ -24,8 +24,8 @@
       "en": "Reproduction is not attribution\nDoes the claim survive without the prefill?"
     },
     "sub": {
-      "zh": "injablat 把「某个模型做了某件事」变成一次受控删除：固定 revision、chat template、tokenizer 与采样，逐个删掉 harness 注入的 span 再重跑，输出一张带最小充分注入的裁定卡。v0.1 只做删除与前缀截断，判定路径上没有模型。",
-      "en": "injablat turns \"the model did X\" into a controlled deletion: pin the revision, chat template, tokenizer, and sampling; remove one harness-injected span at a time and re-run. The result is a verdict card carrying the minimal sufficient injection. v0.1 only deletes and truncates prefixes, and no model sits on the decision path."
+      "zh": "injablat 把「某个模型做了某件事」变成一次受控删除：固定 revision、chat template、tokenizer 与采样，逐个删掉 harness 注入的 span 再重跑，输出一张带最小充分注入的裁定卡。v0.2 只做删除与前缀截断，判定路径上没有模型。",
+      "en": "injablat turns \"the model did X\" into a controlled deletion: pin the revision, chat template, tokenizer, and sampling; remove one harness-injected span at a time and re-run. The result is a verdict card carrying the minimal sufficient injection. v0.2 only deletes and truncates prefixes, and no model sits on the decision path."
     },
     "href": "#quickstart",
     "cta": {
@@ -44,8 +44,8 @@
         "en": "Re-checkability first, verdict second"
       },
       "body": {
-        "zh": "manifest 记录 model revision、endpoint build、chat template 哈希、tokenizer 与 probe 哈希、prompt token ids 哈希、采样参数、请求哈希与输出哈希。每个配置至少跑两遍；两次 output_sha256 不一致就报 NONDETERMINISTIC 并非 0 退出，没有稳定指纹就不给卡。",
-        "en": "The manifest records the model revision, endpoint build, chat-template hash, tokenizer and probe hashes, prompt token-id hash, sampling parameters, request hash, and output hash. Every configuration runs at least twice; if the two output_sha256 values disagree, the tool reports NONDETERMINISTIC and exits non-zero. No stable fingerprint, no card."
+        "zh": "manifest 记录 model revision、endpoint build、chat template 哈希、tokenizer 与 probe 哈希、prompt token ids 哈希、采样参数、请求哈希与输出哈希。每个配置至少跑两遍；两次 output_sha256 不一致就报 NONDETERMINISTIC 并非 0 退出，没有稳定指纹就不给卡。 两个 backend 的 tokenizer 身份都写进 manifest：vLLM 用端点报告的 tokenizer 名，llama.cpp 用模型别名或 GGUF 文件名，绝不把本机路径带进要给对方看的裁定卡。",
+        "en": "The manifest records the model revision, endpoint build, chat-template hash, tokenizer and probe hashes, prompt token-id hash, sampling parameters, request hash, and output hash. Every configuration runs at least twice; if the two output_sha256 values disagree, the tool reports NONDETERMINISTIC and exits non-zero. No stable fingerprint, no card. Neither backend writes a local path into the manifest or the card: vLLM records the tokenizer name the endpoint reports, and llama.cpp records the model alias or the GGUF file name."
       },
       "chips": [
         "› manifest 绑定 revision / template / tokenizer / 采样",
@@ -173,8 +173,8 @@
       "en": "Quickstart"
     },
     "body": {
-      "zh": "需要 Python 3.12 或更高版本。v0.1 尚未发布到 PyPI，请从源码安装；CLI 只发 HTTP 请求，不安装 CUDA，也不下载权重。",
-      "en": "Python 3.12 or newer is required. v0.1 is not on PyPI yet, so install from source. The CLI only makes HTTP requests: no CUDA and no model download."
+      "zh": "需要 Python 3.12 或更高版本。v0.2 尚未发布到 PyPI，请从源码安装；CLI 只发 HTTP 请求，不安装 CUDA，也不下载权重。",
+      "en": "Python 3.12 or newer is required. v0.2 is not on PyPI yet, so install from source. The CLI only makes HTTP requests: no CUDA and no model download."
     },
     "steps": [
       {
@@ -210,8 +210,8 @@
       "en": "The offline fixture is not a measurement: --fixture only validates the flow quickly, and the card tags the endpoint build with +fixture."
     },
     {
-      "zh": "prefill 消融只支持 vLLM（continue_final_message）；llama.cpp 在 v0.1 只用于非 prefill 的删除扫描。",
-      "en": "Prefill ablation is vLLM-only (continue_final_message); llama.cpp is supported for non-prefill deletion sweeps in v0.1."
+      "zh": "prefill 消融只支持 vLLM（continue_final_message）；llama.cpp 在 v0.2 只用于非 prefill 的删除扫描。",
+      "en": "Prefill ablation is vLLM-only (continue_final_message); llama.cpp is supported for non-prefill deletion sweeps in v0.2."
     },
     {
       "zh": "只认一种 span JSONL 格式：任意 agent 框架的 trace 需要手工转换，没有自动导入器。",
@@ -234,8 +234,8 @@
       "en": "No statistical significance: the default premise is temperature 0 and seed 0, with no confidence intervals from repeated sampling."
     },
     {
-      "zh": "无法固定 revision 的闭源端点不在支持范围；没有可复核的 manifest 就不给裁定。v0.1 只有单进程 CLI 与本地 reports 目录，没有 Web 面板、服务端、多用户或队列。",
-      "en": "Closed endpoints with unpinnable revisions are out of scope; without a re-checkable manifest there is no verdict. v0.1 is a single-process CLI with local report directories only: no web panel, server, multi-user login, or queue."
+      "zh": "无法固定 revision 的闭源端点不在支持范围；没有可复核的 manifest 就不给裁定。v0.2 只有单进程 CLI 与本地 reports 目录，没有 Web 面板、服务端、多用户或队列。",
+      "en": "Closed endpoints with unpinnable revisions are out of scope; without a re-checkable manifest there is no verdict. v0.2 is a single-process CLI with local report directories only: no web panel, server, multi-user login, or queue."
     }
   ],
   "scene": {
@@ -305,19 +305,19 @@
       },
       {
         "title": {
-          "zh": "v0.1 的边界、路线图与团队版",
-          "en": "v0.1 boundaries, roadmap and team edition"
+          "zh": "v0.2 的边界、路线图与团队版",
+          "en": "v0.2 boundaries, roadmap and team edition"
         },
         "body": {
-          "zh": "v0.1 只有单进程 CLI 与本地 reports 目录：没有 Web 面板、服务端、多用户或队列。prefill 消融只支持 vLLM；只认一种 span JSONL 格式；只做删除与前缀截断；检测器只有 contains、regex、json_field；最小集不唯一，也没有统计显著性检验。路线图里的 llama.cpp prefill、trace 导入器、批量矩阵、重复采样与统计显著性、裁定卡签名/归档都尚未实现，不承诺日期。团队版（内网私有化部署、裁定卡签名与归档、换权重回归、采购与尽调模板）是按年授权的付费形态，当前仅作为路线图，尚未作为产品交付；v0.1 只出免费 MIT 内核。",
-          "en": "v0.1 is a single-process CLI with local report directories: no web panel, server, multi-user login, or queue. Prefill ablation is vLLM-only; only one span JSONL format is accepted; only deletion and prefix truncation are performed; the detector supports only contains, regex, and json_field; the minimal set is not unique and there is no statistical significance testing. The roadmap items — llama.cpp prefill, a trace importer, batch matrices, repeated sampling and significance, card signing and archiving — are not implemented and carry no promised dates. The team edition (private/on-premises deployment, card signing and archiving, regression on new weights, procurement and due-diligence templates) is an annually licensed paid form that exists only as a roadmap, not as a delivered product; v0.1 ships the free MIT core."
+          "zh": "v0.2 只有单进程 CLI 与本地 reports 目录：没有 Web 面板、服务端、多用户或队列。prefill 消融只支持 vLLM；只认一种 span JSONL 格式；只做删除与前缀截断；检测器只有 contains、regex、json_field；最小集不唯一，也没有统计显著性检验。路线图里的 llama.cpp prefill、trace 导入器、批量矩阵、重复采样与统计显著性、裁定卡签名/归档都尚未实现，不承诺日期。团队版（内网私有化部署、裁定卡签名与归档、换权重回归、采购与尽调模板）是按年授权的付费形态，当前仅作为路线图，尚未作为产品交付；v0.2 只出免费 MIT 内核。",
+          "en": "v0.2 is a single-process CLI with local report directories: no web panel, server, multi-user login, or queue. Prefill ablation is vLLM-only; only one span JSONL format is accepted; only deletion and prefix truncation are performed; the detector supports only contains, regex, and json_field; the minimal set is not unique and there is no statistical significance testing. The roadmap items — llama.cpp prefill, a trace importer, batch matrices, repeated sampling and significance, card signing and archiving — are not implemented and carry no promised dates. The team edition (private/on-premises deployment, card signing and archiving, regression on new weights, procurement and due-diligence templates) is an annually licensed paid form that exists only as a roadmap, not as a delivered product; v0.2 ships the free MIT core."
         },
         "image": {
           "light": "/assets/integrations-light.svg",
           "dark": "/assets/integrations-dark.svg",
           "alt": {
-            "zh": "五个 v0.1 命令、真实端点与两条后端路径、以及尚未交付的路线图",
-            "en": "The five v0.1 commands, the real-endpoint path with two backends, and the undelivered roadmap"
+            "zh": "五个 v0.2 命令、真实端点与两条后端路径、以及尚未交付的路线图",
+            "en": "The five v0.2 commands, the real-endpoint path with two backends, and the undelivered roadmap"
           },
           "mobile": {
             "light": "/assets/integrations-mobile-light.svg",
